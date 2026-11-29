@@ -1,3 +1,5 @@
+using EntityFrameworkCore.Filters;
+
 namespace EntityFrameworkCore.Endpoints
 {
     public static class WmsOrderRoutes
@@ -11,11 +13,17 @@ namespace EntityFrameworkCore.Endpoints
             // Tip: Press F12 (or Ctrl+Click) on any method below to jump to its code!
             // =========================================================================
 
-            // 1. Create Order
-            group.MapPost("/", WmsOrderEndpoints.CreateOrder);
+            // 1. Create Order (Protected by Idempotency Filter)
+            group.MapPost("/", WmsOrderEndpoints.CreateOrder)
+                .AddEndpointFilter<IdempotencyFilter>()
+                .WithName("CreateWmsOrder")
+                .WithSummary("Create a new WMS Order (Supports 'Idempotency-Key' Header)");
 
-            // 2. Add Item to Order
-            group.MapPost("/{orderId:guid}/items", WmsOrderEndpoints.AddOrderItem);
+            // 2. Add Item to Order (Protected by Idempotency Filter)
+            group.MapPost("/{orderId:guid}/items", WmsOrderEndpoints.AddOrderItem)
+                .AddEndpointFilter<IdempotencyFilter>()
+                .WithName("AddWmsOrderItem")
+                .WithSummary("Add Item to WMS Order (Supports 'Idempotency-Key' Header)");
 
             // 3. Update Order Status
             group.MapPut("/{id:guid}", WmsOrderEndpoints.UpdateOrderStatus);

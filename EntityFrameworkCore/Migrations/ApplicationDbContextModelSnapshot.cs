@@ -101,6 +101,30 @@ namespace EntityFrameworkCore.Migrations
                     b.ToTable("Enrollments");
                 });
 
+            modelBuilder.Entity("EntityFrameworkCore.Models.IdempotentRequest", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseBody")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IdempotentRequests");
+                });
+
             modelBuilder.Entity("EntityFrameworkCore.Models.Order", b =>
                 {
                     b.Property<int>("Id")

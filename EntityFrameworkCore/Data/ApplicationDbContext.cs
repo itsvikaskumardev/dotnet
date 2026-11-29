@@ -20,5 +20,6 @@ namespace EntityFrameworkCore.Data
         public DbSet<WmsOrder> WmsOrders { get; set; }
         public DbSet<WmsOrderItem> WmsOrderItems { get; set; }
         public DbSet<Product> Products { get; set; }
+        public DbSet<IdempotentRequest> IdempotentRequests { get; set; }
     }
 }

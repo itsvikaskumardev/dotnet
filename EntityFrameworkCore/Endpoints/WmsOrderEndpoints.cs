@@ -19,7 +19,7 @@ namespace EntityFrameworkCore.Endpoints
                 Status = "Pending"
             };
 
-            context.WmsOrders.Add(order);
+            await context.WmsOrders.AddAsync(order);
             await context.SaveChangesAsync();
 
             return Results.Created($"/api/orders/{order.Id}", order);
