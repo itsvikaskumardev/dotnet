@@ -38,8 +38,9 @@ namespace EntityFrameworkCore.Filters
             if (existingRecord != null)
             {
                 // Cache HIT: Wahi purana response return karo (No duplicate DB insert)
-                httpContext.Response.Headers.Append("X-Cache-Lookup", "HIT");
-                httpContext.Response.Headers.Append("X-Idempotency-Key", idempotencyKey);
+                httpContext.Response.Headers["X-Cache-Lookup"] = "HIT";
+                httpContext.Response.Headers["X-Idempotency-Key"] = idempotencyKey;
+                httpContext.Response.Headers["Access-Control-Expose-Headers"] = "X-Cache-Lookup, X-Idempotency-Key";
 
                 return Results.Content(
                     content: existingRecord.ResponseBody,
@@ -75,8 +76,9 @@ namespace EntityFrameworkCore.Filters
                 _db.IdempotentRequests.Add(record);
                 await _db.SaveChangesAsync();
 
-                httpContext.Response.Headers.Append("X-Cache-Lookup", "MISS");
-                httpContext.Response.Headers.Append("X-Idempotency-Key", idempotencyKey);
+                httpContext.Response.Headers["X-Cache-Lookup"] = "MISS";
+                httpContext.Response.Headers["X-Idempotency-Key"] = idempotencyKey;
+                httpContext.Response.Headers["Access-Control-Expose-Headers"] = "X-Cache-Lookup, X-Idempotency-Key";
             }
 
             return result;
