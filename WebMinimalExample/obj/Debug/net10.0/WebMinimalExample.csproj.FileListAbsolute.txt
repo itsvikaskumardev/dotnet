@@ -538,7 +538,6 @@ C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExampl
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\WebMinim.59FA19E4.Up2Date
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\WebMinimalExample.dll
 C:\Users\VikasKumar1\OneDrive - SupplyIT\Documents\Vikas\Dotnet\WebMinimalExample\obj\Debug\net10.0\refint\WebMinimalExample.dll
