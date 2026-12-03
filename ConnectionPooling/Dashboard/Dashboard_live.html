@@ -1,0 +1,407 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Connection Pool Size Sweep - Live</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <style>
+
+        :root {
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            margin: 0;
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-bottom: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #30363d;
+        }
+
+            .card h2 {
+                font-size: 14px;
+                margin: 0 0 12px 0;
+                opacity: 0.85;
+                font-weight: 500;
+            }
+
+        .stat {
+            font-size: 13px;
+            opacity: 0.75;
+            margin-top: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .peak {
+            color: #7ee787;
+            font-weight: 600;
+        }
+
+        .crash {
+            color: #ff7b72;
+            font-weight: 600;
+        }
+
+        .latest {
+            color: #58a6ff;
+        }
+
+        canvas {
+            max-height: 360px;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Connection Pool Size Sweep - Live</h1>
+
+    <div class="subtitle">
+        ASP.NET Core + Npgsql · PostgreSQL ·
+        Vegeta · 2000 concurrent workers ·
+        Live from pool-size-sweep.tsv
+    </div>
+
+    <div class="grid">
+
+        <!-- Throughput Chart -->
+
+        <div class="card">
+
+            <h2>
+                Throughput (requests/sec) - Log X Axis
+            </h2>
+
+            <canvas id="throughput"></canvas>
+
+            <div class="stat" id="stat-throughput">
+                Waiting for data...
+            </div>
+
+        </div>
+
+        <!-- Latency Chart -->
+
+        <div class="card">
+
+            <h2>
+                P99 Latency (ms) - Log X + Y Axis
+            </h2>
+
+            <canvas id="latency"></canvas>
+
+            <div class="stat" id="stat-latency">
+                Waiting for data...
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>const blue = '#58a6ff';
+        const red = '#ff7b72';
+
+        const grid = 'rgba(255,255,255,0.08)';
+        const tick = '#9aa4ad';
+
+        // =========================================
+        // CREATE CHART
+        // =========================================
+
+        function makeChart(canvasId, label, color, logY) {
+
+            return new Chart(
+                document.getElementById(canvasId),
+                {
+                    type: 'line',
+
+                    data: {
+                        datasets: [
+                            {
+                                label: label,
+                                data: [],
+
+                                borderColor: color,
+                                backgroundColor: color + '33',
+
+                                fill: true,
+                                tension: 0.3,
+
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+
+                                pointBackgroundColor: color
+                            }
+                        ]
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        animation: {
+                            duration: 500,
+                            easing: 'easeOutCubic'
+                        },
+
+                        scales: {
+
+                            x: {
+                                type: 'logarithmic',
+
+                                title: {
+                                    display: true,
+                                    text: 'Pool Size',
+                                    color: tick
+                                },
+
+                                grid: {
+                                    color: grid
+                                },
+
+                                ticks: {
+                                    color: tick
+                                }
+                            },
+
+                            y: {
+
+                                type: logY
+                                    ? 'logarithmic'
+                                    : 'linear',
+
+                                title: {
+                                    display: true,
+                                    text: label,
+                                    color: tick
+                                },
+
+                                beginAtZero: !logY,
+
+                                grid: {
+                                    color: grid
+                                },
+
+                                ticks: {
+                                    color: tick
+                                }
+                            }
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+        // =========================================
+        // INITIALIZE CHARTS
+        // =========================================
+
+        const tChart = makeChart(
+            'throughput',
+            'Requests / Second',
+            blue,
+            false
+        );
+
+        const lChart = makeChart(
+            'latency',
+            'P99 Latency (ms)',
+            red,
+            true
+        );
+
+        // =========================================
+        // FETCH TSV DATA
+        // =========================================
+
+        async function poll() {
+
+            try {
+
+                const response = await fetch(
+                    'pool-size-sweep.tsv?t=' + Date.now(),
+                    {
+                        cache: 'no-store'
+                    }
+                );
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const text = await response.text();
+
+                const lines = text
+                    .trim()
+                    .split(/\r?\n/)
+                    .slice(1);
+
+                const rows = lines
+                    .map(line => line.split('\t'))
+                    .filter(columns => columns.length >= 6)
+                    .map(columns => columns.map(Number))
+                    .filter(columns =>
+                        columns.every(Number.isFinite)
+                    );
+
+                if (!rows.length) {
+                    return;
+                }
+
+                // Extract values.
+
+                const sizes = rows.map(row => row[0]);
+
+                const throughput = rows.map(row => row[1]);
+
+                const p99 = rows.map(row => row[4]);
+
+                // =================================
+                // UPDATE THROUGHPUT CHART
+                // =================================
+
+                tChart.data.datasets[0].data =
+                    sizes.map((size, index) => ({
+                        x: size,
+                        y: throughput[index]
+                    }));
+
+                tChart.update();
+
+                // =================================
+                // UPDATE LATENCY CHART
+                // =================================
+
+                lChart.data.datasets[0].data =
+                    sizes
+                        .map((size, index) => ({
+                            x: size,
+                            y: p99[index]
+                        }))
+                        .filter(point =>
+                            point.x > 0 && point.y > 0
+                        );
+
+                lChart.update();
+
+                // =================================
+                // THROUGHPUT STATISTICS
+                // =================================
+
+                const peakIndex =
+                    throughput.indexOf(
+                        Math.max(...throughput)
+                    );
+
+                const latestIndex = sizes.length - 1;
+
+                document.getElementById(
+                    'stat-throughput'
+                ).innerHTML =
+
+                    `<span class="peak">PEAK</span> ` +
+                    `pool=${sizes[peakIndex]} → ` +
+                    `${throughput[peakIndex].toLocaleString()} req/s · ` +
+
+                    `<span class="latest">LATEST</span> ` +
+                    `pool=${sizes[latestIndex]} → ` +
+                    `${throughput[latestIndex].toLocaleString()} req/s`;
+
+                // =================================
+                // LATENCY STATISTICS
+                // =================================
+
+                const worstIndex =
+                    p99.indexOf(Math.max(...p99));
+
+                document.getElementById(
+                    'stat-latency'
+                ).innerHTML =
+
+                    `<span class="latest">LATEST</span> ` +
+                    `pool=${sizes[latestIndex]} → ` +
+                    `p99 ${p99[latestIndex]} ms · ` +
+
+                    `<span class="crash">WORST</span> ` +
+                    `pool=${sizes[worstIndex]} → ` +
+                    `p99 ${p99[worstIndex]} ms`;
+
+            }
+            catch (error) {
+
+                console.error(
+                    'Dashboard update failed:',
+                    error
+                );
+
+            }
+
+        }
+
+        // =========================================
+        // START LIVE POLLING
+        // =========================================
+
+        poll();
+
+        setInterval(poll, 500);</script>
+
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Dashboard/">
+    <File Path="Dashboard/Dashboard_live.html" />
+    <File Path="Dashboard/pool-size-sweep.tsv" />
+  </Folder>
+  <Folder Name="/Scripts/">
+    <File Path="Scripts/ive-sweep.ps1" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="ConnectionPoolingDemo/ConnectionPoolingDemo.csproj" />
+</Solution>
