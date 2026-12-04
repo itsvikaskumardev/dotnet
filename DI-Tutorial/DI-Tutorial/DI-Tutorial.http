@@ -1,0 +1,16 @@
+@DI_Tutorial_HostAddress = http://localhost:5137
+
+GET {{DI_Tutorial_HostAddress}}/api/students
+Accept: application/json
+
+###
+
+GET {{DI_Tutorial_HostAddress}}/api/students/name
+Accept: application/json
+
+###
+
+GET {{DI_Tutorial_HostAddress}}/api/students/age
+Accept: application/json
+
+###

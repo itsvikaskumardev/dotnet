@@ -5,7 +5,7 @@
         public static void MapOrderEndpoints(IEndpointRouteBuilder app)
         {
             // GET: /api/orders
-            app.MapGet("/api/orders", () =>
+            app.MapGet("/api/orders/GetOrders", () =>
             {
                 var orders = new[]
                 {

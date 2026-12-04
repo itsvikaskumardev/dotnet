@@ -5,7 +5,7 @@
         public static void MapProductEndpoints(IEndpointRouteBuilder app)
         {
             // GET: /api/products
-            app.MapGet("/api/products", () =>
+            app.MapGet("/api/products/GetProducts", () =>
             {
                 var products = new[]
                 {
