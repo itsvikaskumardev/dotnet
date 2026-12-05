@@ -1,0 +1,6 @@
+@Service_Lifetimes_HostAddress = http://localhost:5092
+
+GET {{Service_Lifetimes_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

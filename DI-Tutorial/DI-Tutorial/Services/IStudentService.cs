@@ -6,5 +6,6 @@ namespace DI_Tutorial.Services
     {
         string GetStudentName();
         int GetStudentAge();
+        string RegisterStudent();
     }
 }

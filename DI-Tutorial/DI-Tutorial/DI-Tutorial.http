@@ -1,5 +1,8 @@
 @DI_Tutorial_HostAddress = http://localhost:5137
 
+# ==========================================================
+# 1. Minimal API - With Dependency Injection (DI)
+# ==========================================================
 GET {{DI_Tutorial_HostAddress}}/api/students
 Accept: application/json
 
@@ -11,6 +14,54 @@ Accept: application/json
 ###
 
 GET {{DI_Tutorial_HostAddress}}/api/students/age
+Accept: application/json
+
+###
+
+# StudentService + EmailService via DI (Minimal API)
+POST {{DI_Tutorial_HostAddress}}/api/students/register
+Accept: application/json
+
+###
+
+# ==========================================================
+# 2. Minimal API - Without Dependency Injection
+# ==========================================================
+GET {{DI_Tutorial_HostAddress}}/api/students/without-di
+Accept: application/json
+
+###
+
+# Manual 'new StudentServiceWithoutDI()' -> 'new EmailService()' (Minimal API)
+POST {{DI_Tutorial_HostAddress}}/api/students/register-without-di
+Accept: application/json
+
+###
+
+# ==========================================================
+# 3. Controller - With Dependency Injection (DI)
+# ==========================================================
+GET {{DI_Tutorial_HostAddress}}/api/controller/students
+Accept: application/json
+
+###
+
+# StudentsController -> StudentService -> EmailService via DI
+POST {{DI_Tutorial_HostAddress}}/api/controller/students/register
+Accept: application/json
+
+###
+
+# ==========================================================
+# 4. Controller - Without Dependency Injection
+# ==========================================================
+GET {{DI_Tutorial_HostAddress}}/api/controller/students/without-di
+Accept: application/json
+
+###
+
+# Manual 'new StudentServiceWithoutDI()' -> 'new EmailService()' (Controller)
+POST {{DI_Tutorial_HostAddress}}/api/controller/students/register-without-di
 Accept: application/json
 
 ###
